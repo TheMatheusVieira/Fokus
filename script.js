@@ -11,35 +11,42 @@ const longoBt = document.querySelector('.app__card-button--longo')
 const duracaoLongo = 900;
 
 const botoes = document.querySelectorAll('.app__card-button')
+const playBt = document.querySelector("span")
+
+const iconBt = document.querySelector('.app__card-primary-butto-icon')
+
+const tempoNaTela = document.getElementById('timer')
 
 // Alterar elementos da tela
 const banner = document.querySelector('.app__image')
 const titulo = document.querySelector('.app__title')
 
 //Temporizador
+let timer = null;
 const startTemp = document.getElementById('start-pause')
-let tempoDecorridoSegundos = 5;
+let tempoDecorridoSegundos = 1500;
 
 // Eventos de clique nos botões de contexto
 focoBt.addEventListener('click', () => {
+    tempoDecorridoSegundos = 1500
     alterarContexto('foco')
-
     focoBt.classList.add('active')
 })
 
 curtoBt.addEventListener('click', () => {
+    tempoDecorridoSegundos = 300
     alterarContexto('descanso-curto')
-
     curtoBt.classList.add('active')
 })
 
 longoBt.addEventListener('click', () => {
+    tempoDecorridoSegundos = 900
     alterarContexto('descanso-longo')
-
     longoBt.classList.add('active')
 })
 
 function alterarContexto(contexto) {
+    mostrarTempoNaTela()
     botoes.forEach(function (contexto) {
         contexto.classList.remove('active')
     })
@@ -79,22 +86,51 @@ musicaFundo.addEventListener('change', () => {
 console.log(musica)
 
 // Evento de clique no botão iniciar
-startTemp.addEventListener('click', () => {
-    console.log('Iniciar temporizador')
-    contagemRegressiva();
-})
+const somInicio = new Audio('./sons/play.wav')
+const somPause = new Audio('./sons/pause.mp3')
+const somFim = new Audio('./sons/beep.mp3')
 
 // Temporizador
 const contagemRegressiva = () => {
-    // iniciarTemporizador();
+    if(tempoDecorridoSegundos <= 0) {
+        somFim.play();
+        // alert('O tempo acabou!')
+        pausarTemporizador()
+        return;
+    }
     tempoDecorridoSegundos -= 1;
-    console.log('Temporizador:' + tempoDecorridoSegundos)
+    mostrarTempoNaTela()
 }
 
-function iniciarTemporizador() {
-    let timer = null;
+startTemp.addEventListener('click', iniciarOuPausarTemporizador)
+
+function iniciarOuPausarTemporizador() {
+    if(timer) {
+        pausarTemporizador()
+        return;
+    }
+    somFim.pause();
+    somInicio.play();
+    playBt.innerHTML = "Pause";
     timer = setInterval(contagemRegressiva, 1000);
+    iconBt.setAttribute('src', './imagens/pause.png')
 }
 
+function pausarTemporizador() {
+    somPause.play();
+    playBt.innerHTML = "Começar";
+    clearInterval(timer);
+    iconBt.setAttribute('src', './imagens/play_arrow.png')
+    timer = null;
+}
 
+// Evento tempo na tela
+function mostrarTempoNaTela() {
+    const tempo = new Date(tempoDecorridoSegundos * 1000)
+    const tempoFormatado = tempo.toLocaleTimeString('pt-BR', {
+        minute: '2-digit',
+        second: '2-digit',})
+    tempoNaTela.innerHTML = `${tempoFormatado}`
+}
 
+mostrarTempoNaTela()
